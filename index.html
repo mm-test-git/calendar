@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2563eb">
+<title>共有カレンダー</title>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--primary:#2563eb;--primary-light:#eff6ff;--accent:#0f766e;--danger:#ef4444;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);padding-bottom:100px}
+button,input{font:inherit}button{cursor:pointer;user-select:none}
+header{position:sticky;top:0;z-index:20;background:#ffffffed;backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:12px 14px}
+.header-top,.nav-bar,.status-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.header-top{margin-bottom:10px}h1{font-size:1.02rem;margin:0;white-space:nowrap}.header-right{display:flex;align-items:center;gap:6px}
+.group-btn,.nav-btn{border:1px solid var(--border);background:#fff;color:var(--text);border-radius:9px;padding:8px 10px;min-height:38px;font-size:.8rem;font-weight:700}
+.view-switch{display:flex;background:#f1f5f9;padding:3px;border-radius:10px}.view-switch button{border:0;background:transparent;padding:7px 10px;border-radius:8px;color:var(--muted);font-size:.82rem}.view-switch button.active{background:#fff;color:var(--primary);box-shadow:0 1px 3px #0001}
+.period-label{font-weight:700;font-size:.9rem;text-align:center;flex:1}.status-bar{font-size:.72rem;color:var(--muted);padding-top:7px}.sync-badge{font-weight:700}
+.member-filter{display:flex;gap:7px;overflow-x:auto;padding:9px 0 2px;scrollbar-width:none}.member-filter::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--border);background:#fff;padding:7px 12px;min-height:36px;border-radius:999px;font-size:.82rem;font-weight:700;white-space:nowrap}.chip.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+main{padding:12px 14px;max-width:720px;margin:auto}.week-list{display:flex;flex-direction:column;gap:9px}
+.day-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:12px 13px}.day-card.today{border-color:var(--primary);box-shadow:0 0 0 2px #2563eb18}
+.day-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.day-title{font-weight:800;font-size:.94rem}.sun{color:#dc2626}.sat{color:#2563eb}
+.add-mini-btn{border:0;background:var(--primary-light);color:var(--primary);font-weight:700;padding:7px 11px;border-radius:8px;font-size:.8rem}
+.departure-items{display:flex;flex-wrap:wrap;gap:7px}.dep-badge{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:8px 10px;min-height:37px;font-size:.84rem}.dep-time{font-weight:800;font-variant-numeric:tabular-nums}.empty-text{color:var(--muted);font-size:.82rem}
+.month-grid-header,.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.month-grid-header{text-align:center;font-size:.75rem;font-weight:800;color:var(--muted);margin-bottom:6px}.month-grid-header div:first-child{color:#dc2626}.month-grid-header div:last-child{color:#2563eb}
+.month-cell{background:#fff;border:1px solid var(--border);border-radius:9px;min-height:83px;padding:5px;display:flex;flex-direction:column;gap:3px;overflow:hidden}.month-cell.other-month{background:#f1f5f9;opacity:.55}.month-cell.today{border-color:var(--primary);background:var(--primary-light)}.cell-date{font-size:.78rem;font-weight:800}.mini-pill{font-size:.64rem;font-weight:700;padding:3px 4px;border-radius:5px;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fab-group{position:fixed;right:14px;bottom:max(16px,env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px}.fab,.fab-bulk{border:0;border-radius:999px;padding:13px 15px;min-height:48px;color:#fff;font-size:.88rem;font-weight:800;box-shadow:0 7px 18px #0002}.fab{background:var(--primary)}.fab-bulk{background:var(--accent)}
+.modal-backdrop{position:fixed;inset:0;background:#0f172a77;display:none;align-items:flex-end;justify-content:center;z-index:50}.modal-backdrop.open{display:flex}.modal{background:#fff;width:100%;max-width:560px;max-height:91vh;overflow:auto;border-radius:20px 20px 0 0;padding:19px 17px calc(26px + env(safe-area-inset-bottom))}
+.modal h2{margin:0 0 15px;font-size:1.05rem}.form-group{margin-bottom:13px}.form-group label{display:block;font-size:.82rem;font-weight:800;color:var(--muted);margin-bottom:6px}
+input[type=date],input[type=time],input[type=text]{width:100%;padding:11px 12px;min-height:44px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:var(--bg);color:var(--text)}
+.member-select-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.member-option{border:1.5px solid var(--border);background:#fff;border-radius:11px;padding:11px;min-height:44px;font-weight:800;text-align:left}.member-option.selected{border-color:var(--primary);background:var(--primary-light)}
+.preset-times{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.preset-btn,.dow-btn,.quick-dow-btn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:9px 5px;min-height:39px;font-size:.82rem;font-weight:700}.preset-btn.active,.dow-btn.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.date-range-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}.dow-row{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.quick-dow-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.preview-count,.help-text{font-size:.78rem;color:var(--muted);margin-top:7px;line-height:1.5}
+.modal-actions{display:flex;gap:9px;margin-top:17px}.btn-primary,.btn-accent,.btn-secondary,.btn-danger{border:0;border-radius:11px;padding:12px 14px;min-height:45px;font-weight:800;font-size:.9rem}.btn-primary{flex:1;background:var(--primary);color:#fff}.btn-accent{flex:1;background:var(--accent);color:#fff}.btn-secondary{background:#f1f5f9;color:var(--text)}.btn-danger{background:#fee2e2;color:var(--danger)}
+@media(max-width:370px){h1{font-size:.9rem}.group-btn{padding:7px}.view-switch button{padding:7px}.month-cell{min-height:72px;padding:3px}.mini-pill{font-size:.58rem}}
+</style>
+</head>
+<body>
+<header>
+ <div class="header-top">
+  <h1></h1>
+  <div class="header-right"><button type="button" id="btnGroup" class="group-btn">👨‍👩‍👧‍👦 グループ</button>
+   <div class="view-switch"><button type="button" id="btnWeekView" class="active">週間</button><button type="button" id="btnMonthView">月間</button></div>
+  </div>
+ </div>
+ <div class="nav-bar"><button type="button" id="btnPrev" class="nav-btn">‹ 前へ</button><div id="periodLabel" class="period-label"></div><button type="button" id="btnNext" class="nav-btn">次へ ›</button><button type="button" id="btnToday" class="nav-btn">今日</button></div>
+ <div class="status-bar"><div id="syncStatus" class="sync-badge">同期準備中...</div><div id="groupLabel">グループ: -</div></div>
+ <div id="memberFilter" class="member-filter"></div>
+</header>
+<main id="calendarContainer"></main>
+<div class="fab-group"><button type="button" id="btnOpenBulk" class="fab-bulk">一括登録</button><button type="button" id="btnOpenAdd" class="fab">＋ 追加</button></div>
+
+<div id="modalBackdrop" class="modal-backdrop"><div class="modal" id="singleModal">
+ <h2 id="modalTitle">出発時間を登録</h2><form id="departureForm"><input type="hidden" id="editId">
+  <div class="form-group"><label>誰の出発？</label><div id="memberSelectGrid" class="member-select-grid"></div></div>
+  <div class="form-group"><label for="depDate">日付</label><input type="date" id="depDate" required></div>
+  <div class="form-group"><label for="depTime">出発時間</label><input type="time" id="depTime" required><div id="singlePresets" class="preset-times"></div></div>
+  <div class="form-group"><label for="depNote">行き先・メモ（任意）</label><input type="text" id="depNote" maxlength="80" placeholder="例：会社、学校、習い事"></div>
+  <div class="modal-actions"><button type="button" id="btnDelete" class="btn-danger" style="display:none">削除</button><button type="button" id="btnCancelSingle" class="btn-secondary">キャンセル</button><button type="submit" class="btn-primary">保存する</button></div>
+ </form>
+</div></div>
+
+<div id="bulkModalBackdrop" class="modal-backdrop"><div class="modal">
+ <h2>出発時間を一括登録</h2><form id="bulkForm">
+  <div class="form-group"><label>誰の出発？</label><div id="bulkMemberSelectGrid" class="member-select-grid"></div></div>
+  <div class="form-group"><label>対象期間</label><div class="date-range-row"><input type="date" id="bulkStartDate" required><span>〜</span><input type="date" id="bulkEndDate" required></div></div>
+  <div class="form-group"><label>登録する曜日</label><div id="bulkDowRow" class="dow-row"></div><div class="quick-dow-presets"><button type="button" class="quick-dow-btn" data-dow-preset="weekdays">平日（月〜金）</button><button type="button" class="quick-dow-btn" data-dow-preset="weekend">土日</button><button type="button" class="quick-dow-btn" data-dow-preset="all">毎日</button></div><div id="bulkPreviewText" class="preview-count"></div></div>
+  <div class="form-group"><label for="bulkTime">出発時間</label><input type="time" id="bulkTime" required><div id="bulkPresets" class="preset-times"></div></div>
+  <div class="form-group"><label for="bulkNote">行き先・メモ（任意）</label><input type="text" id="bulkNote" maxlength="80" placeholder="例：通勤、通学"></div>
+  <div class="modal-actions"><button type="button" id="btnCancelBulk" class="btn-secondary">キャンセル</button><button type="submit" class="btn-accent">一括で追加</button></div>
+ </form>
+</div></div>
+
+<div id="groupModalBackdrop" class="modal-backdrop"><div class="modal">
+ <h2>家族共有グループ設定</h2><form id="groupForm">
+  <div class="form-group"><label for="groupIdInput">家族共通のグループID</label><input type="text" id="groupIdInput" maxlength="50" required placeholder="例：sato-family-2026"><div class="help-text">家族全員が同じグループIDを設定すると、同じ予定を共有できます。共有URLの末尾に ?family=グループID を付けても設定できます。</div></div>
+  <div class="modal-actions"><button type="button" id="btnCancelGroup" class="btn-secondary">キャンセル</button><button type="submit" class="btn-primary">切り替える</button></div>
+ </form>
+</div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import {getFirestore,collection,query,where,onSnapshot,addDoc,updateDoc,deleteDoc,doc,writeBatch} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+/* Firebaseコンソールの「プロジェクトの設定」→「マイアプリ」に表示される値に置き換えてください。 */
+const firebaseConfig={
+  apiKey: "AIzaSyCwjIywT8ZqCN1LATl-9tzwE5axOJXj1g4",
+  authDomain: "calendar-6d280.firebaseapp.com",
+  projectId: "calendar-6d280",
+  storageBucket: "calendar-6d280.firebasestorage.app",
+  messagingSenderId: "850075840037",
+  appId: "1:850075840037:web:dfe480df0c72aad6ef99cc",
+};
+
+const MEMBERS=[{id:"dad",name:"父",color:"#2563eb"},{id:"mom",name:"母",color:"#ec4899"},{id:"child1",name:"子ども①",color:"#10b981"},{id:"child2",name:"子ども②",color:"#f59e0b"}];
+const TIMES=["06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00"];
+const DOW=["日","月","火","水","木","金","土"];
+const GROUP_KEY="family_departure_group_id_v1",LOCAL_KEY="family_departures_local_v1";
+const $=id=>document.getElementById(id);
+const firebaseReady=firebaseConfig.apiKey!=="YOUR_API_KEY" && firebaseConfig.projectId!=="YOUR_PROJECT_ID";
+let db=null,unsub=null,departures=[],familyId=initialFamily(),currentView="week",anchorDate=new Date(),filterMember="all";
+let singleMember="dad",bulkMember="dad",bulkDows=[1,2,3,4,5],busy=false;
+
+function initialFamily(){const p=new URLSearchParams(location.search).get("family");if(p){localStorage.setItem(GROUP_KEY,p.trim());return p.trim()}return localStorage.getItem(GROUP_KEY)||"my-family-room"}
+function status(t,error=false){$("syncStatus").textContent=t;$("syncStatus").style.color=error?"#dc2626":"#0f766e"}
+function dateStr(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function parseDate(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function member(id){return MEMBERS.find(x=>x.id===id)||MEMBERS[0]}
+function safeText(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function localLoad(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||"[]").filter(x=>x.familyId===familyId)}catch{return []}}
+function localSave(){const all=(()=>{try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||"[]")}catch{return []}})().filter(x=>x.familyId!==familyId);localStorage.setItem(LOCAL_KEY,JSON.stringify([...all,...departures]));}
+function initData(){
+ if(unsub){unsub();unsub=null}
+ $("groupLabel").textContent="グループ: "+familyId;
+ if(!firebaseReady){departures=localLoad();status("端末内保存（Firebase未設定）",true);render();return}
+ try{
+  if(!db)db=getFirestore(initializeApp(firebaseConfig));
+  status("同期接続中...");
+  const q=query(collection(db,"departures"),where("familyId","==",familyId));
+  unsub=onSnapshot(q,snap=>{departures=snap.docs.map(d=>({id:d.id,...d.data()}));status("リアルタイム同期中");render()},err=>{console.error(err);status("同期エラー：Firebase設定・ルールを確認",true)});
+ }catch(e){console.error(e);status("Firebase接続エラー",true)}
+}
+function filtered(date){return departures.filter(x=>x.date===date&&(filterMember==="all"||x.memberId===filterMember)).sort((a,b)=>(a.time||"").localeCompare(b.time||""))}
+function renderFilter(){
+ const el=$("memberFilter");
+ el.innerHTML=`<button class="chip ${filterMember==="all"?"active":""}" data-filter="all">全員</button>`+MEMBERS.map(m=>`<button class="chip ${filterMember===m.id?"active":""}" data-filter="${m.id}"><span class="dot" style="background:${m.color}"></span>${m.name}</button>`).join("");
+ el.querySelectorAll("button").forEach(b=>b.onclick=()=>{filterMember=b.dataset.filter;render()});
+}
+function render(){
+ renderFilter();$("btnWeekView").classList.toggle("active",currentView==="week");$("btnMonthView").classList.toggle("active",currentView==="month");
+ currentView==="week"?renderWeek():renderMonth();
+}
+function renderWeek(){
+ const start=new Date(anchorDate);start.setDate(start.getDate()-start.getDay());const end=new Date(start);end.setDate(end.getDate()+6);
+ $("periodLabel").textContent=`${start.getFullYear()}/${start.getMonth()+1}/${start.getDate()} 〜 ${end.getMonth()+1}/${end.getDate()}`;
+ let out='<div class="week-list">';
+ for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=dateStr(d),items=filtered(ds);
+ out+=`<section class="day-card ${ds===dateStr(new Date())?"today":""}"><div class="day-header"><div class="day-title ${i===0?"sun":i===6?"sat":""}">${d.getMonth()+1}/${d.getDate()}（${DOW[i]}）${ds===dateStr(new Date())?" 今日":""}</div><button class="add-mini-btn" data-add="${ds}">＋ 追加</button></div><div class="departure-items">`;
+ out+=items.length?items.map(x=>{const m=member(x.memberId);return `<button class="dep-badge" data-edit="${safeText(x.id)}"><span class="dot" style="background:${m.color}"></span><b>${m.name}</b><span class="dep-time">${safeText(x.time)}</span>${x.note?`<span>${safeText(x.note)}</span>`:""}</button>`}).join(""):'<span class="empty-text">予定はありません</span>';
+ out+="</div></section>";
+ }
+ $("calendarContainer").innerHTML=out+"</div>";
+ bindCalendar();
+}
+function renderMonth(){
+ const first=new Date(anchorDate.getFullYear(),anchorDate.getMonth(),1),start=new Date(first);start.setDate(1-first.getDay());
+ $("periodLabel").textContent=`${anchorDate.getFullYear()}年 ${anchorDate.getMonth()+1}月`;
+ let out='<div class="month-grid-header">'+DOW.map(x=>`<div>${x}</div>`).join("")+'</div><div class="month-grid">';
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=dateStr(d),items=filtered(ds);
+ out+=`<div class="month-cell ${d.getMonth()!==anchorDate.getMonth()?"other-month":""} ${ds===dateStr(new Date())?"today":""}" data-day="${ds}"><div class="cell-date">${d.getDate()}</div>`;
+ out+=items.slice(0,3).map(x=>`<div class="mini-pill" style="background:${member(x.memberId).color}">${safeText(member(x.memberId).name)} ${safeText(x.time)}</div>`).join("");
+ if(items.length>3)out+=`<div class="empty-text">ほか${items.length-3}件</div>`;
+ out+="</div>";
+ }
+ $("calendarContainer").innerHTML=out+"</div>";bindCalendar();
+}
+function bindCalendar(){
+ document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openSingle(null,b.dataset.add));
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openSingle(b.dataset.edit));
+ document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>openSingle(null,b.dataset.day));
+}
+function show(id){$(id).classList.add("open")}function hide(id){$(id).classList.remove("open")}
+function renderMemberChoices(containerId,selected,onPick){
+ $(containerId).innerHTML=MEMBERS.map(m=>`<button type="button" class="member-option ${selected===m.id?"selected":""}" data-member="${m.id}"><span class="dot" style="background:${m.color}"></span>${m.name}</button>`).join("");
+ $(containerId).querySelectorAll("button").forEach(b=>b.onclick=()=>onPick(b.dataset.member));
+}
+function presets(containerId,inputId){
+ $(containerId).innerHTML=TIMES.map(t=>`<button type="button" class="preset-btn ${$(inputId).value===t?"active":""}" data-time="${t}">${t}</button>`).join("");
+ $(containerId).querySelectorAll("button").forEach(b=>b.onclick=()=>{$(inputId).value=b.dataset.time;presets(containerId,inputId)});
+}
+function chooseSingleMember(v){singleMember=v;renderMemberChoices("memberSelectGrid",singleMember,chooseSingleMember)}
+function chooseBulkMember(v){bulkMember=v;renderMemberChoices("bulkMemberSelectGrid",bulkMember,chooseBulkMember)}
+function openSingle(id=null,date=null){
+ const item=id?departures.find(x=>x.id===id):null;
+ $("modalTitle").textContent=item?"出発時間を編集":"出発時間を登録";
+ $("editId").value=item?item.id:"";singleMember=item?item.memberId:(MEMBERS.find(m=>m.id===filterMember)?.id||"dad");
+ $("depDate").value=item?.date||date||dateStr(anchorDate);$("depTime").value=item?.time||"08:00";$("depNote").value=item?.note||"";
+ $("btnDelete").style.display=item?"block":"none";
+ renderMemberChoices("memberSelectGrid",singleMember,chooseSingleMember);
+ presets("singlePresets","depTime");show("modalBackdrop");
+}
+$("departureForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(busy)return;
+ const id=$("editId").value,payload={familyId,memberId:singleMember,date:$("depDate").value,time:$("depTime").value,note:$("depNote").value.trim()};
+ if(!payload.date||!payload.time)return;
+ busy=true;try{
+  if(firebaseReady){if(!db)db=getFirestore(initializeApp(firebaseConfig));if(id)await updateDoc(doc(db,"departures",id),payload);else await addDoc(collection(db,"departures"),payload)}
+  else{if(id)departures=departures.map(x=>x.id===id?{...x,...payload}:x);else departures.push({id:"local-"+Date.now()+"-"+Math.random().toString(36).slice(2),...payload});localSave();render()}
+  hide("modalBackdrop");
+ }catch(err){console.error(err);alert("保存できませんでした。Firebaseの設定・セキュリティルールを確認してください。")}
+ finally{busy=false}
+});
+$("btnDelete").onclick=async()=>{
+ const id=$("editId").value;if(!id||!confirm("この予定を削除しますか？"))return;
+ try{if(firebaseReady)await deleteDoc(doc(db,"departures",id));else{departures=departures.filter(x=>x.id!==id);localSave();render()}hide("modalBackdrop")}
+ catch(e){console.error(e);alert("削除できませんでした")}
+};
+function renderBulkDows(){
+ $("bulkDowRow").innerHTML=DOW.map((d,i)=>`<button type="button" class="dow-btn ${bulkDows.includes(i)?"active":""}" data-dow="${i}">${d}</button>`).join("");
+ $("bulkDowRow").querySelectorAll("button").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.dow);bulkDows=bulkDows.includes(n)?bulkDows.filter(x=>x!==n):[...bulkDows,n];renderBulkDows();updateBulkPreview()});
+}
+function updateBulkPreview(){
+ const a=$("bulkStartDate").value,b=$("bulkEndDate").value;if(!a||!b||b<a){$("bulkPreviewText").textContent="期間を正しく指定してください";return}
+ let count=0,d=parseDate(a),end=parseDate(b);while(d<=end){if(bulkDows.includes(d.getDay()))count++;d.setDate(d.getDate()+1)}
+ $("bulkPreviewText").textContent=`登録予定：${count}日分`;
+}
+function openBulk(){
+ const today=dateStr(new Date()),end=new Date();end.setDate(end.getDate()+30);
+ $("bulkStartDate").value=today;$("bulkEndDate").value=dateStr(end);$("bulkTime").value="08:00";$("bulkNote").value="";
+ bulkMember=MEMBERS.find(m=>m.id===filterMember)?.id||"dad";bulkDows=[1,2,3,4,5];
+ renderMemberChoices("bulkMemberSelectGrid",bulkMember,chooseBulkMember);
+ renderBulkDows();presets("bulkPresets","bulkTime");updateBulkPreview();show("bulkModalBackdrop");
+}
+$("bulkForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(busy)return;const a=$("bulkStartDate").value,b=$("bulkEndDate").value;
+ if(!a||!b||b<a||!bulkDows.length){alert("期間と曜日を正しく指定してください");return}
+ const docs=[];let d=parseDate(a),end=parseDate(b);while(d<=end){if(bulkDows.includes(d.getDay()))docs.push({familyId,memberId:bulkMember,date:dateStr(d),time:$("bulkTime").value,note:$("bulkNote").value.trim()});d.setDate(d.getDate()+1)}
+ if(!docs.length){alert("登録対象の日がありません");return}if(docs.length>400){alert("一度に登録できるのは400件までです");return}
+ if(!confirm(`${docs.length}件の予定を追加します。よろしいですか？`))return;
+ busy=true;try{
+  if(firebaseReady){if(!db)db=getFirestore(initializeApp(firebaseConfig));const batch=writeBatch(db);docs.forEach(x=>batch.set(doc(collection(db,"departures")),x));await batch.commit()}
+  else{docs.forEach(x=>departures.push({id:"local-"+Date.now()+"-"+Math.random().toString(36).slice(2),...x}));localSave();render()}
+  hide("bulkModalBackdrop");
+ }catch(err){console.error(err);alert("一括登録に失敗しました。Firebaseの設定・ルールを確認してください")}
+ finally{busy=false}
+});
+$("groupForm").addEventListener("submit",e=>{e.preventDefault();const v=$("groupIdInput").value.trim();if(!v)return;if(!/^[a-zA-Z0-9_-]{3,50}$/.test(v)){alert("グループIDは半角英数字・ハイフン・アンダーバーの3〜50文字で入力してください");return}familyId=v;localStorage.setItem(GROUP_KEY,v);hide("groupModalBackdrop");initData()});
+$("btnGroup").onclick=()=>{$("groupIdInput").value=familyId;show("groupModalBackdrop")};
+$("btnCancelGroup").onclick=()=>hide("groupModalBackdrop");
+$("btnOpenAdd").onclick=()=>openSingle();$("btnOpenBulk").onclick=openBulk;
+$("btnCancelSingle").onclick=()=>hide("modalBackdrop");$("btnCancelBulk").onclick=()=>hide("bulkModalBackdrop");
+$("modalBackdrop").onclick=e=>{if(e.target===$("modalBackdrop"))hide("modalBackdrop")};
+$("bulkModalBackdrop").onclick=e=>{if(e.target===$("bulkModalBackdrop"))hide("bulkModalBackdrop")};
+$("groupModalBackdrop").onclick=e=>{if(e.target===$("groupModalBackdrop"))hide("groupModalBackdrop")};
+$("btnWeekView").onclick=()=>{currentView="week";render()};$("btnMonthView").onclick=()=>{currentView="month";render()};
+$("btnPrev").onclick=()=>{if(currentView==="week")anchorDate.setDate(anchorDate.getDate()-7);else anchorDate.setMonth(anchorDate.getMonth()-1);render()};
+$("btnNext").onclick=()=>{if(currentView==="week")anchorDate.setDate(anchorDate.getDate()+7);else anchorDate.setMonth(anchorDate.getMonth()+1);render()};
+$("btnToday").onclick=()=>{anchorDate=new Date();render()};
+document.querySelectorAll("[data-dow-preset]").forEach(b=>b.onclick=()=>{const p=b.dataset.dowPreset;bulkDows=p==="weekdays"?[1,2,3,4,5]:p==="weekend"?[0,6]:[0,1,2,3,4,5,6];renderBulkDows();updateBulkPreview()});
+["bulkStartDate","bulkEndDate"].forEach(id=>$(id).addEventListener("change",updateBulkPreview));
+$("bulkTime").addEventListener("change",()=>presets("bulkPresets","bulkTime"));
+$("depTime").addEventListener("change",()=>presets("singlePresets","depTime"));
+window.addEventListener("storage",e=>{if(!firebaseReady&&e.key===LOCAL_KEY){departures=localLoad();render()}});
+window.addEventListener("beforeunload",()=>{if(unsub)unsub()});
+initData();
+</script>
+</body>
+</html>
