@@ -65,10 +65,10 @@ input[type=date],input[type=time],input[type=text]{width:100%;padding:11px 12px;
 
 <div id="modalBackdrop" class="modal-backdrop"><div class="modal" id="singleModal">
  <h2 id="modalTitle">登録</h2><form id="departureForm"><input type="hidden" id="editId">
-  <div class="form-group"><label>誰の出発？</label><div id="memberSelectGrid" class="member-select-grid"></div></div>
+  <div class="form-group"><label>誰の登録？</label><div id="memberSelectGrid" class="member-select-grid"></div></div>
   <div class="form-group"><label for="depDate">日付</label><input type="date" id="depDate" required></div>
   <div class="form-group"><label for="depTime">時間</label><input type="time" id="depTime" required><div id="singlePresets" class="preset-times"></div></div>
-  <div class="form-group"><label for="depNote">行き先・メモ（任意）</label><input type="text" id="depNote" maxlength="80" placeholder="例：会社、学校、習い事"></div>
+  <div class="form-group"><label for="depNote">メモ（任意）</label><input type="text" id="depNote" maxlength="80" placeholder=""></div>
   <div class="modal-actions"><button type="button" id="btnDelete" class="btn-danger" style="display:none">削除</button><button type="button" id="btnCancelSingle" class="btn-secondary">キャンセル</button><button type="submit" class="btn-primary">保存する</button></div>
  </form>
 </div></div>
@@ -78,15 +78,15 @@ input[type=date],input[type=time],input[type=text]{width:100%;padding:11px 12px;
   <div class="form-group"><label>誰の登録？</label><div id="bulkMemberSelectGrid" class="member-select-grid"></div></div>
   <div class="form-group"><label>対象期間</label><div class="date-range-row"><input type="date" id="bulkStartDate" required><span>〜</span><input type="date" id="bulkEndDate" required></div></div>
   <div class="form-group"><label>登録する曜日</label><div id="bulkDowRow" class="dow-row"></div><div class="quick-dow-presets"><button type="button" class="quick-dow-btn" data-dow-preset="weekdays">平日（月〜金）</button><button type="button" class="quick-dow-btn" data-dow-preset="weekend">土日</button><button type="button" class="quick-dow-btn" data-dow-preset="all">毎日</button></div><div id="bulkPreviewText" class="preview-count"></div></div>
-  <div class="form-group"><label for="bulkTime">出発時間</label><input type="time" id="bulkTime" required><div id="bulkPresets" class="preset-times"></div></div>
-  <div class="form-group"><label for="bulkNote">行き先・メモ（任意）</label><input type="text" id="bulkNote" maxlength="80" placeholder="例：通勤、通学"></div>
+  <div class="form-group"><label for="bulkTime">時間</label><input type="time" id="bulkTime" required><div id="bulkPresets" class="preset-times"></div></div>
+  <div class="form-group"><label for="bulkNote">メモ（任意）</label><input type="text" id="bulkNote" maxlength="80" placeholder=""></div>
   <div class="modal-actions"><button type="button" id="btnCancelBulk" class="btn-secondary">キャンセル</button><button type="submit" class="btn-accent">一括で追加</button></div>
  </form>
 </div></div>
 
 <div id="groupModalBackdrop" class="modal-backdrop"><div class="modal">
  <h2>グループ設定</h2><form id="groupForm">
-  <div class="form-group"><label for="groupIdInput">グループID</label><input type="text" id="groupIdInput" maxlength="50" required placeholder="例：sato-family-2026"><div class="help-text">家族全員が同じグループIDを設定すると、同じ予定を共有できます。共有URLの末尾に ?family=グループID を付けても設定できます。</div></div>
+  <div class="form-group"><label for="groupIdInput">グループID</label><input type="text" id="groupIdInput" maxlength="50" required placeholder="例：sato-family-2026"><div class="help-text">同じグループIDを設定すると、同じ予定を共有できます。共有URLの末尾に ?family=グループID を付けても設定できます。</div></div>
   <div class="modal-actions"><button type="button" id="btnCancelGroup" class="btn-secondary">キャンセル</button><button type="submit" class="btn-primary">切り替える</button></div>
  </form>
 </div></div>
