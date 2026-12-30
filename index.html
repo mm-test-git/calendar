@@ -41,7 +41,7 @@ input[type=date],input[type=time],input[type=text]{width:100%;padding:11px 12px;
 <header>
  <div class="header-top">
   <h1></h1>
-  <div class="header-right"><button type="button" id="btnGroup" class="group-btn">👨‍👩‍👧‍👦 グループ</button>
+  <div class="header-right">
    <div class="view-switch"><button type="button" id="btnWeekView" class="active">週間</button><button type="button" id="btnMonthView">月間</button></div>
   </div>
  </div>
@@ -94,8 +94,8 @@ const firebaseConfig={
   appId: "1:850075840037:web:dfe480df0c72aad6ef99cc",
 };
 
-const MEMBERS=[{id:"dad",name:"父",color:"#2563eb"},{id:"mom",name:"母",color:"#ec4899"},{id:"child1",name:"子ども①",color:"#10b981"},{id:"child2",name:"子ども②",color:"#f59e0b"}];
-const TIMES=["06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00"];
+const MEMBERS=[{id:"n",name:"N",color:"#2563eb"},{id:"a",name:"A",color:"#ec4899"},{id:"m",name:"M",color:"#10b981"},{id:"na",name:"N&A",color:"#8b00ff"}];
+const TIMES=["7:00", "7:30","08:00","8:20","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00" ];
 const DOW=["日","月","火","水","木","金","土"];
 const GROUP_KEY="family_departure_group_id_v1",LOCAL_KEY="family_departures_local_v1";
 const $=id=>document.getElementById(id);
@@ -103,7 +103,7 @@ const firebaseReady=firebaseConfig.apiKey!=="YOUR_API_KEY" && firebaseConfig.pro
 let db=null,unsub=null,departures=[],familyId=initialFamily(),currentView="week",anchorDate=new Date(),filterMember="all";
 let singleMember="dad",bulkMember="dad",bulkDows=[1,2,3,4,5],busy=false;
 
-function initialFamily(){const p=new URLSearchParams(location.search).get("family");if(p){localStorage.setItem(GROUP_KEY,p.trim());return p.trim()}return localStorage.getItem(GROUP_KEY)||"my-family-room"}
+function initialFamily(){const p=new URLSearchParams(location.search).get("family");if(p){localStorage.setItem(GROUP_KEY,p.trim());return p.trim()}return localStorage.getItem(GROUP_KEY)||""}
 function status(t,error=false){$("syncStatus").textContent=t;$("syncStatus").style.color=error?"#dc2626":"#0f766e"}
 function dateStr(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function parseDate(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
@@ -113,7 +113,7 @@ function localLoad(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||"[]"
 function localSave(){const all=(()=>{try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||"[]")}catch{return []}})().filter(x=>x.familyId!==familyId);localStorage.setItem(LOCAL_KEY,JSON.stringify([...all,...departures]));}
 function initData(){
  if(unsub){unsub();unsub=null}
- $("groupLabel").textContent="グループ: "+familyId;
+$("groupLabel").textContent=familyId;
  if(!firebaseReady){departures=localLoad();status("端末内保存（Firebase未設定）",true);render();return}
  try{
   if(!db)db=getFirestore(initializeApp(firebaseConfig));
@@ -227,7 +227,6 @@ $("bulkForm").addEventListener("submit",async e=>{
  finally{busy=false}
 });
 $("groupForm").addEventListener("submit",e=>{e.preventDefault();const v=$("groupIdInput").value.trim();if(!v)return;if(!/^[a-zA-Z0-9_-]{3,50}$/.test(v)){alert("グループIDは半角英数字・ハイフン・アンダーバーの3〜50文字で入力してください");return}familyId=v;localStorage.setItem(GROUP_KEY,v);hide("groupModalBackdrop");initData()});
-$("btnGroup").onclick=()=>{$("groupIdInput").value=familyId;show("groupModalBackdrop")};
 $("btnCancelGroup").onclick=()=>hide("groupModalBackdrop");
 $("btnOpenAdd").onclick=()=>openSingle();$("btnOpenBulk").onclick=openBulk;
 $("btnCancelSingle").onclick=()=>hide("modalBackdrop");$("btnCancelBulk").onclick=()=>hide("bulkModalBackdrop");
