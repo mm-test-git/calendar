@@ -64,17 +64,17 @@ input[type=date],input[type=time],input[type=text]{width:100%;padding:11px 12px;
 <div class="fab-group"><button type="button" id="btnOpenBulk" class="fab-bulk">一括登録</button><button type="button" id="btnOpenAdd" class="fab">＋ 追加</button></div>
 
 <div id="modalBackdrop" class="modal-backdrop"><div class="modal" id="singleModal">
- <h2 id="modalTitle">出発時間を登録</h2><form id="departureForm"><input type="hidden" id="editId">
+ <h2 id="modalTitle">登録</h2><form id="departureForm"><input type="hidden" id="editId">
   <div class="form-group"><label>誰の出発？</label><div id="memberSelectGrid" class="member-select-grid"></div></div>
   <div class="form-group"><label for="depDate">日付</label><input type="date" id="depDate" required></div>
-  <div class="form-group"><label for="depTime">出発時間</label><input type="time" id="depTime" required><div id="singlePresets" class="preset-times"></div></div>
+  <div class="form-group"><label for="depTime">時間</label><input type="time" id="depTime" required><div id="singlePresets" class="preset-times"></div></div>
   <div class="form-group"><label for="depNote">行き先・メモ（任意）</label><input type="text" id="depNote" maxlength="80" placeholder="例：会社、学校、習い事"></div>
   <div class="modal-actions"><button type="button" id="btnDelete" class="btn-danger" style="display:none">削除</button><button type="button" id="btnCancelSingle" class="btn-secondary">キャンセル</button><button type="submit" class="btn-primary">保存する</button></div>
  </form>
 </div></div>
 
 <div id="bulkModalBackdrop" class="modal-backdrop"><div class="modal">
- <h2>出発時間を一括登録</h2><form id="bulkForm">
+ <h2>一括登録</h2><form id="bulkForm">
   <div class="form-group"><label>誰の出発？</label><div id="bulkMemberSelectGrid" class="member-select-grid"></div></div>
   <div class="form-group"><label>対象期間</label><div class="date-range-row"><input type="date" id="bulkStartDate" required><span>〜</span><input type="date" id="bulkEndDate" required></div></div>
   <div class="form-group"><label>登録する曜日</label><div id="bulkDowRow" class="dow-row"></div><div class="quick-dow-presets"><button type="button" class="quick-dow-btn" data-dow-preset="weekdays">平日（月〜金）</button><button type="button" class="quick-dow-btn" data-dow-preset="weekend">土日</button><button type="button" class="quick-dow-btn" data-dow-preset="all">毎日</button></div><div id="bulkPreviewText" class="preview-count"></div></div>
@@ -85,8 +85,8 @@ input[type=date],input[type=time],input[type=text]{width:100%;padding:11px 12px;
 </div></div>
 
 <div id="groupModalBackdrop" class="modal-backdrop"><div class="modal">
- <h2>家族共有グループ設定</h2><form id="groupForm">
-  <div class="form-group"><label for="groupIdInput">家族共通のグループID</label><input type="text" id="groupIdInput" maxlength="50" required placeholder="例：sato-family-2026"><div class="help-text">家族全員が同じグループIDを設定すると、同じ予定を共有できます。共有URLの末尾に ?family=グループID を付けても設定できます。</div></div>
+ <h2>グループ設定</h2><form id="groupForm">
+  <div class="form-group"><label for="groupIdInput">グループID</label><input type="text" id="groupIdInput" maxlength="50" required placeholder="例：sato-family-2026"><div class="help-text">家族全員が同じグループIDを設定すると、同じ予定を共有できます。共有URLの末尾に ?family=グループID を付けても設定できます。</div></div>
   <div class="modal-actions"><button type="button" id="btnCancelGroup" class="btn-secondary">キャンセル</button><button type="submit" class="btn-primary">切り替える</button></div>
  </form>
 </div></div>
@@ -145,7 +145,8 @@ function render(){
 }
 function renderWeek(){
  const start=new Date(anchorDate);start.setDate(start.getDate()-start.getDay());const end=new Date(start);end.setDate(end.getDate()+6);
- $("periodLabel").textContent=`${start.getFullYear()}/${start.getMonth()+1}/${start.getDate()} 〜 ${end.getMonth()+1}/${end.getDate()}`;
+ $("periodLabel").textContent=
+  `${String(start.getMonth()+1).padStart(2,"0")}/${String(start.getDate()).padStart(2,"0")} 〜 ${String(end.getMonth()+1).padStart(2,"0")}/${String(end.getDate()).padStart(2,"0")}`;
  let out='<div class="week-list">';
  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=dateStr(d),items=filtered(ds);
  out+=`<section class="day-card ${ds===dateStr(new Date())?"today":""}"><div class="day-header"><div class="day-title ${i===0?"sun":i===6?"sat":""}">${d.getMonth()+1}/${d.getDate()}（${DOW[i]}）${ds===dateStr(new Date())?" 今日":""}</div><button class="add-mini-btn" data-add="${ds}">＋ 追加</button></div><div class="departure-items">`;
